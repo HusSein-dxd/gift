@@ -1,0 +1,137 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>وردة ليكي</title>
+<style>
+  *{margin:0;padding:0;box-sizing:border-box}
+  body{min-height:100vh;background:radial-gradient(ellipse at 50% 28%,#4a4a4a 0%,#161616 38%,#000 72%);background-color:#000;color:#fff;font-family:"Amiri","Traditional Arabic",serif;text-align:center;overflow-x:hidden;padding:20px 16px 60px}
+  canvas{display:block;margin:0 auto;width:min(100%,460px);height:auto;cursor:pointer}
+  h1{font-size:2rem;font-weight:400;margin:6px 0 18px}
+  .poem p{font-size:1.35rem;line-height:2.1;opacity:0;transform:translateY(12px);transition:opacity 1.2s,transform 1.2s}
+  .poem p.show{opacity:1;transform:none}
+  .poem p.gap{margin-bottom:22px}
+  .end{color:#d9657e}
+  @media (prefers-reduced-motion:reduce){.poem p{transition:none}}
+</style>
+</head>
+<body>
+<canvas id="c" width="600" height="700" role="img" aria-label="وردة بوردي من قلوب"></canvas>
+<h1 id="title"></h1>
+<div class="poem" id="poem">
+  <p>مش شاطر أقول اللي جوايا</p>
+  <p class="gap">والكلام ساعات بيخون</p>
+  <p>بس إنتي الحتة الحلوة</p>
+  <p class="gap">في يومي مهما يكون</p>
+  <p>لما الدنيا تضيق عليا</p>
+  <p>ألاقيكي براح وأمان</p>
+  <p>تسمعيني من غير ما أشرح</p>
+  <p class="gap">وتفهميني من غير كلام</p>
+  <p>يا مهرائيل يا أحلى اسم</p>
+  <p>جمالك باين للعيون</p>
+  <p>وقلبك أجمل من ملامحك</p>
+  <p class="gap">وأخلاقك فوق الظنون</p>
+  <p>ولو هعد مواقفك معايا</p>
+  <p>مش هعرف أبدأ منين</p>
+  <p>في كل ضيقة لقيتك جنبي</p>
+  <p class="gap">وفي كل فرحة فرحتك باثنين</p>
+  <p>لو الصحاب ورد في جنينة</p>
+  <p class="gap">إنتي الوردة اللي ما تتعوضش</p>
+  <p>ولو قصرت يوم في كلامي</p>
+  <p class="gap">معزتك في قلبي ما بتقلّش</p>
+  <p class="end">ربنا يخليكي ليا ❤</p>
+</div>
+<script>
+const HER_NAME = "مهرائيل";
+document.getElementById("title").textContent = HER_NAME ? "إلى " + HER_NAME : "إلى أغلى صاحبة";
+
+const cv = document.getElementById("c"), ctx = cv.getContext("2d");
+const still = matchMedia("(prefers-reduced-motion:reduce)").matches;
+let seed = 7; const rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
+
+// كل جزء: مسار + لون التعبئة + لون الحافة
+const parts = [
+  // الساق والورق
+  ["M294 385 C300 470 318 560 296 690 L308 690 C332 560 314 470 308 385Z","#33533a","#55805d"],
+  ["M304 545 C360 470 450 480 490 455 C475 540 390 585 304 545Z","#2c4a33","#6a9a72"],
+  ["M308 600 C250 525 160 545 115 515 C130 605 225 640 308 600Z","#2c4a33","#6a9a72"],
+  // البتلات من ورا لقدام
+  ["M300 60 C380 40 470 100 455 210 C420 300 180 300 145 210 C130 100 220 40 300 60Z","#55071b","#b02a48"],
+  ["M140 130 C75 190 100 350 240 390 C290 340 220 180 140 130Z","#6b0b22","#c23452"],
+  ["M460 130 C525 190 500 350 360 390 C310 340 380 180 460 130Z","#6b0b22","#c23452"],
+  ["M300 110 C370 105 420 160 405 240 C360 290 240 290 195 240 C180 160 230 105 300 110Z","#7d0f29","#d84362"],
+  ["M300 150 C340 140 385 180 365 235 C330 270 260 265 240 225 C230 180 265 150 300 150Z","#4d0617","#c93655"],
+  ["M295 180 C325 170 350 200 330 228 C300 248 270 225 275 200 C285 180 315 188 312 205","#8c1331","#e0526f"],
+  ["M160 220 C170 370 250 420 320 405 C330 320 260 250 160 220Z","#7a0e27","#d13e5d"],
+  ["M440 220 C430 370 350 420 280 405 C270 320 340 250 440 220Z","#8a1230","#dc4a69"],
+  ["M185 300 C230 265 275 320 300 318 C325 320 370 265 415 300 C395 395 340 415 300 415 C260 415 205 395 185 300Z","#96173a","#e85a78"]
+];
+
+const hearts = [];
+function add(x, y, size, color) {
+  hearts.push({ x, y, size, color,
+    sx: rnd() * 600, sy: rnd() * 700,
+    delay: hearts.length * 0.0011 + rnd() * 0.3, ph: rnd() * 6.28 });
+}
+const probe = document.createElement("canvas").getContext("2d");
+const NS = "http://www.w3.org/2000/svg";
+for (const [d, fill, edge] of parts) {
+  const path = new Path2D(d);
+  for (let y = 40; y < 695; y += 12)
+    for (let x = 75; x < 520; x += 12) {
+      const px = x + rnd() * 5 - 2.5, py = y + rnd() * 5 - 2.5;
+      if (probe.isPointInPath(path, px, py)) add(px, py, 14 + rnd() * 3, fill);
+    }
+  const p = document.createElementNS(NS, "path"); p.setAttribute("d", d);
+  const len = p.getTotalLength();
+  for (let l = 0; l < len; l += 10) { const q = p.getPointAtLength(l); add(q.x, q.y, 11, edge); }
+}
+
+function heart(x, y, s, color) {
+  const h = s / 2;
+  ctx.fillStyle = color;
+  ctx.beginPath();
+  ctx.moveTo(x, y + h);
+  ctx.bezierCurveTo(x - s, y - h * 0.2, x - h * 0.8, y - s, x, y - h * 0.35);
+  ctx.bezierCurveTo(x + h * 0.8, y - s, x + s, y - h * 0.2, x, y + h);
+  ctx.fill();
+  if (s > 10) { ctx.strokeStyle = "rgba(255,190,200,.28)"; ctx.lineWidth = 1; ctx.stroke(); }
+}
+
+const floating = Array.from({ length: 26 }, () => ({ x: rnd() * 600, y: rnd() * 700, s: 6 + rnd() * 9, v: 10 + rnd() * 20 }));
+let start = null;
+function draw(now) {
+  if (start === null) start = now;
+  const t = still ? 99 : (now - start) / 1000;
+  ctx.clearRect(0, 0, 600, 700);
+  ctx.globalAlpha = 0.28;
+  for (const f of floating) {
+    const y = ((f.y - f.v * (still ? 0 : now / 1000)) % 720 + 720) % 720 - 10;
+    heart(f.x + Math.sin(y / 60) * 12, y, f.s, "#fff");
+  }
+  ctx.globalAlpha = 1;
+  const beat = still ? 1 : 1 + 0.018 * Math.pow(Math.max(0, Math.sin(t * 3)), 4);
+  const sway = still ? 0 : Math.sin(t * 0.9) * 0.02;
+  ctx.save();
+  ctx.translate(300, 690); ctx.rotate(sway); ctx.translate(-300, -690);
+  for (const p of hearts) {
+    let k = Math.min(1, Math.max(0, (t - p.delay) / 1.6));
+    if (!k) continue;
+    k = 1 - Math.pow(1 - k, 3);
+    let tx = p.x, ty = p.y;
+    if (ty < 420) { tx = 300 + (tx - 300) * beat; ty = 240 + (ty - 240) * beat; }
+    const w = still ? 0 : Math.sin(t * 2 + p.ph) * 0.7;
+    heart(p.sx + (tx - p.sx) * k + w, p.sy + (ty - p.sy) * k, p.size, p.color);
+  }
+  ctx.restore();
+  if (!still) requestAnimationFrame(draw);
+}
+requestAnimationFrame(draw);
+cv.addEventListener("click", () => { if (!still) start = null; });
+
+document.querySelectorAll(".poem p").forEach((p, i) =>
+  setTimeout(() => p.classList.add("show"), still ? 0 : 2500 + i * 700));
+</script>
+</body>
+</html>
